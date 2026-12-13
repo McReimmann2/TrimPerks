@@ -4,13 +4,13 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.SmithingScreen;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -30,18 +30,25 @@ import java.util.Optional;
  */
 public final class TrimPerksTooltips {
 
-    private static final Map<Item, String> MATERIAL_ITEMS = Map.of(
-            Items.IRON_INGOT, "iron",
-            Items.COPPER_INGOT, "copper",
-            Items.GOLD_INGOT, "gold",
-            Items.LAPIS_LAZULI, "lapis",
-            Items.EMERALD, "emerald",
-            Items.DIAMOND, "diamond",
-            Items.NETHERITE_INGOT, "netherite",
-            Items.REDSTONE, "redstone",
-            Items.AMETHYST_SHARD, "amethyst",
-            Items.QUARTZ, "quartz"
+    // Item ids are looked up as strings at runtime instead of referencing Items constants, so this
+    // also works on versions where a material does not exist yet (e.g. resin before 1.21.4).
+    private static final Map<String, String> MATERIAL_ITEMS = Map.ofEntries(
+            Map.entry("minecraft:iron_ingot", "iron"),
+            Map.entry("minecraft:copper_ingot", "copper"),
+            Map.entry("minecraft:gold_ingot", "gold"),
+            Map.entry("minecraft:lapis_lazuli", "lapis"),
+            Map.entry("minecraft:emerald", "emerald"),
+            Map.entry("minecraft:diamond", "diamond"),
+            Map.entry("minecraft:netherite_ingot", "netherite"),
+            Map.entry("minecraft:redstone", "redstone"),
+            Map.entry("minecraft:amethyst_shard", "amethyst"),
+            Map.entry("minecraft:quartz", "quartz"),
+            Map.entry("minecraft:resin_brick", "resin")
     );
+
+    private static final EquipmentSlot[] ARMOR_SLOTS = {
+            EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
+    };
 
     private static final DecimalFormat NUMBER = new DecimalFormat("0.##", DecimalFormatSymbols.getInstance(Locale.ROOT));
 
@@ -53,20 +60,35 @@ public final class TrimPerksTooltips {
         // 1) Armor that carries a trim.
         Optional<ResourceLocation> trimId = TrimPerksLogic.getTrimMaterialId(stack);
         if (trimId.isPresent()) {
-            PerkTable.find(trimId.get()).ifPresent(perks -> addArmorTooltip(perks, lines));
+            PerkTable.find(trimId.get()).ifPresent(perks -> addArmorTooltip(stack, trimId.get(), perks, lines));
             return;
         }
 
         // 2) A trim material item, only while the smithing table is open.
-        String materialName = MATERIAL_ITEMS.get(stack.getItem());
+        String materialName = MATERIAL_ITEMS.get(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
         if (materialName != null && Minecraft.getInstance().screen instanceof SmithingScreen) {
             PerkTable.findByName(materialName).ifPresent(perks -> lines.addAll(buildLines(perks, -1)));
         }
     }
 
-    private static void addArmorTooltip(PerkTable.MaterialPerks perks, List<Component> lines) {
+    private static void addArmorTooltip(ItemStack stack, ResourceLocation stackTrimId, PerkTable.MaterialPerks perks, List<Component> lines) {
         Player player = Minecraft.getInstance().player;
-        int worn = player == null ? 0 : TrimPerksLogic.countTrimMaterials(player).getOrDefault(perks.material(), 0);
+        int worn = 0;
+        if (player != null) {
+            // Only show a worn count if this exact stack is worn by the local player. Otherwise
+            // (e.g. in a chest, creative inventory, or another entity's armor) show the plain
+            // perk list so we don't misreport the local player's count.
+            for (EquipmentSlot slot : ARMOR_SLOTS) {
+                ItemStack wornStack = player.getItemBySlot(slot);
+                Optional<ResourceLocation> wornTrimId = TrimPerksLogic.getTrimMaterialId(wornStack);
+                if (wornStack.getItem() == stack.getItem()
+                        && wornTrimId.isPresent()
+                        && wornTrimId.get().equals(stackTrimId)) {
+                    worn = TrimPerksLogic.countTrimMaterials(player).getOrDefault(perks.material(), 0);
+                    break;
+                }
+            }
+        }
 
         if (Screen.hasShiftDown()) {
             lines.addAll(buildLines(perks, worn));

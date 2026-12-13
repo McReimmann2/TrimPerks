@@ -16,6 +16,7 @@
   "tooltip.trimperks.material.redstone": "Redstone",
   "tooltip.trimperks.material.amethyst": "Amethyst",
   "tooltip.trimperks.material.quartz": "Quartz",
+  "tooltip.trimperks.material.resin": "Resin",
 
   "tooltip.trimperks.role.iron": "Bulwark",
   "tooltip.trimperks.role.copper": "Architect",
@@ -27,6 +28,7 @@
   "tooltip.trimperks.role.redstone": "Overclock",
   "tooltip.trimperks.role.amethyst": "Phantom",
   "tooltip.trimperks.role.quartz": "Executioner",
+  "tooltip.trimperks.role.resin": "Adhesive",
 
   "tooltip.trimperks.attr.armor": "Armor",
   "tooltip.trimperks.attr.armor_toughness": "Armor Toughness",

@@ -26,7 +26,9 @@ import java.util.Map;
  *
  * Percent values use ADD_MULTIPLIED_BASE and are written as fractions (0.12 = +12%).
  * An effect that only exists at 4 pieces has no entry in perPiece and bonus2.
- * Resin is not included: it only exists since Minecraft 1.21.4.
+ * Resin is included as pure data: the trim material only exists since Minecraft 1.21.4, so on
+ * older versions it simply never appears on worn armor. The perk table itself is version-safe
+ * because the material is stored as a plain ResourceLocation and resolved from item stacks.
  */
 public final class PerkTable {
 
@@ -167,7 +169,17 @@ public final class PerkTable {
             mat("gold",
                     List.of(add("luck", Attributes.LUCK, 0.25)),
                     List.of(add("luck", Attributes.LUCK, 0.5)),
-                    List.of(add("luck", Attributes.LUCK, 1.5)))
+                    List.of(add("luck", Attributes.LUCK, 1.5))),
+
+            // Adhesive. 4 pieces: movement efficiency +0.9, safe fall +50%, step height 0.3.
+            // Resin trim only exists since 1.21.4; on older versions this entry is simply unused.
+            mat("resin",
+                    List.of(add("movement_efficiency", Attributes.MOVEMENT_EFFICIENCY, 0.05)),
+                    List.of(add("movement_efficiency", Attributes.MOVEMENT_EFFICIENCY, 0.20),
+                            add("knockback_resistance", Attributes.KNOCKBACK_RESISTANCE, 0.10)),
+                    List.of(add("movement_efficiency", Attributes.MOVEMENT_EFFICIENCY, 0.50),
+                            add("safe_fall_distance", Attributes.SAFE_FALL_DISTANCE, 0.5),
+                            add("step_height", Attributes.STEP_HEIGHT, 0.3)))
     );
 
     private PerkTable() {
