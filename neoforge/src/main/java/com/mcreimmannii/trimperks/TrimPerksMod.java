@@ -53,7 +53,9 @@ public class TrimPerksMod {
     }
 
     private static void onPlayerRespawn(PlayerRespawnEvent event) {
-        // Transient modifiers are lost on death; re-apply for the new player entity.
+        // Transient modifiers are lost on death; clear the stale count cache and re-apply for
+        // the new player entity so perks come back after respawning with keepInventory.
+        TrimPerksLogic.forget(event.getEntity());
         TrimPerksLogic.update(event.getEntity());
     }
 

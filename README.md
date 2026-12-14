@@ -73,13 +73,6 @@ A shared JSON config is created at `config/trimperks.json` on first launch:
 
 Hover over trimmed armor to see a perk header. Hold **Shift** for the full perk list. Hover over trim material items (iron ingot, diamond, etc.) while the smithing table screen is open to see that material's perk list.
 
-## Building
-
-```bash
-./gradlew build
-```
-
-Outputs are in `build/libs/` for each loader module (`fabric`, `forge`, `neoforge`).
 
 ## License
 
