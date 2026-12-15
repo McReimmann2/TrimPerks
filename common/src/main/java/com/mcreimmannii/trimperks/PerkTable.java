@@ -26,9 +26,12 @@ import java.util.Map;
  *
  * Percent values use ADD_MULTIPLIED_BASE and are written as fractions (0.12 = +12%).
  * An effect that only exists at 4 pieces has no entry in perPiece and bonus2.
- * Resin is included as pure data: the trim material only exists since Minecraft 1.21.4, so on
- * older versions it simply never appears on worn armor. The perk table itself is version-safe
- * because the material is stored as a plain ResourceLocation and resolved from item stacks.
+ *
+ * Ported to Minecraft 1.20.1: only attributes available in 1.20.1 are used.
+ * Materials whose perk effects require attributes added after 1.20.1
+ * (e.g. BLOCK_INTERACTION_RANGE, SNEAKING_SPEED, MOVEMENT_EFFICIENCY, ...)
+ * are simply inert on this version — the material entry exists but no modifier
+ * will ever be applied, matching how resin is already handled.
  */
 public final class PerkTable {
 
@@ -83,15 +86,14 @@ public final class PerkTable {
 
     public static final List<MaterialPerks> MATERIALS = List.of(
 
-            // Bulwark. 4 pieces: armor 3, knockback res. 0.5, explosion kb res. 0.5.
+            // Bulwark. 4 pieces: armor 3, knockback res. 0.5.
             mat("iron",
                     List.of(add("armor", Attributes.ARMOR, 0.25),
                             add("knockback_resistance", Attributes.KNOCKBACK_RESISTANCE, 0.05)),
                     List.of(add("armor", Attributes.ARMOR, 0.5),
                             add("knockback_resistance", Attributes.KNOCKBACK_RESISTANCE, 0.1)),
                     List.of(add("armor", Attributes.ARMOR, 1.5),
-                            add("knockback_resistance", Attributes.KNOCKBACK_RESISTANCE, 0.2),
-                            add("explosion_knockback_resistance", Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, 0.5))),
+                            add("knockback_resistance", Attributes.KNOCKBACK_RESISTANCE, 0.2))),
 
             // Juggernaut. 4 pieces: toughness 4, armor 4.
             mat("diamond",
@@ -102,43 +104,23 @@ public final class PerkTable {
                     List.of(add("armor_toughness", Attributes.ARMOR_TOUGHNESS, 2.0),
                             add("armor", Attributes.ARMOR, 2.0))),
 
-            // Hellforged. 4 pieces: burning -50%, armor 6, explosion kb res. 0.6, fall damage -25%.
-            mat("netherite",
-                    List.of(pct("burning_time", Attributes.BURNING_TIME, -0.02),
-                            add("armor", Attributes.ARMOR, 0.25)),
-                    List.of(pct("burning_time", Attributes.BURNING_TIME, -0.12),
-                            add("armor", Attributes.ARMOR, 1.0),
-                            add("explosion_knockback_resistance", Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, 0.2)),
-                    List.of(pct("burning_time", Attributes.BURNING_TIME, -0.30),
-                            add("armor", Attributes.ARMOR, 4.0),
-                            add("explosion_knockback_resistance", Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, 0.4),
-                            pct("fall_damage", Attributes.FALL_DAMAGE_MULTIPLIER, -0.25))),
-
-            // Executioner. 4 pieces: damage +20%, entity reach 0.5.
+            // Executioner. 4 pieces: damage +20% (entity_reach not available in 1.20.1).
             mat("quartz",
                     List.of(pct("attack_damage", Attributes.ATTACK_DAMAGE, 0.01)),
-                    List.of(pct("attack_damage", Attributes.ATTACK_DAMAGE, 0.04),
-                            add("entity_reach", Attributes.ENTITY_INTERACTION_RANGE, 0.2)),
-                    List.of(pct("attack_damage", Attributes.ATTACK_DAMAGE, 0.12),
-                            add("entity_reach", Attributes.ENTITY_INTERACTION_RANGE, 0.3))),
+                    List.of(pct("attack_damage", Attributes.ATTACK_DAMAGE, 0.04)),
+                    List.of(pct("attack_damage", Attributes.ATTACK_DAMAGE, 0.12))),
 
-            // Overclock. 4 pieces: attack speed +20%, mining speed +40%.
+            // Overclock. 4 pieces: attack speed +20% (block_break_speed not available in 1.20.1).
             mat("redstone",
-                    List.of(pct("attack_speed", Attributes.ATTACK_SPEED, 0.01),
-                            pct("block_break_speed", Attributes.BLOCK_BREAK_SPEED, 0.02)),
-                    List.of(pct("attack_speed", Attributes.ATTACK_SPEED, 0.04),
-                            pct("block_break_speed", Attributes.BLOCK_BREAK_SPEED, 0.08)),
-                    List.of(pct("attack_speed", Attributes.ATTACK_SPEED, 0.12),
-                            pct("block_break_speed", Attributes.BLOCK_BREAK_SPEED, 0.24))),
+                    List.of(pct("attack_speed", Attributes.ATTACK_SPEED, 0.01)),
+                    List.of(pct("attack_speed", Attributes.ATTACK_SPEED, 0.04)),
+                    List.of(pct("attack_speed", Attributes.ATTACK_SPEED, 0.12))),
 
-            // Architect. 4 pieces: block reach 1, step height 0.5, safe fall distance +50%.
+            // Architect. 4 pieces: armor 2 (block_reach, step_height, safe_fall not available in 1.20.1).
             mat("copper",
-                    List.of(add("block_reach", Attributes.BLOCK_INTERACTION_RANGE, 0.1)),
-                    List.of(add("block_reach", Attributes.BLOCK_INTERACTION_RANGE, 0.2),
-                            add("step_height", Attributes.STEP_HEIGHT, 0.4)),
-                    List.of(add("block_reach", Attributes.BLOCK_INTERACTION_RANGE, 0.4),
-                            add("step_height", Attributes.STEP_HEIGHT, 0.1),
-                            pct("safe_fall_distance", Attributes.SAFE_FALL_DISTANCE, 0.5))),
+                    List.of(add("armor", Attributes.ARMOR, 0.1)),
+                    List.of(add("armor", Attributes.ARMOR, 0.2)),
+                    List.of(add("armor", Attributes.ARMOR, 0.4))),
 
             // Pathfinder. 4 pieces: move speed +20%, jump strength +20%.
             mat("emerald",
@@ -148,38 +130,35 @@ public final class PerkTable {
                     List.of(pct("movement_speed", Attributes.MOVEMENT_SPEED, 0.12),
                             pct("jump_strength", Attributes.JUMP_STRENGTH, 0.15))),
 
-            // Phantom. 4 pieces: sneak speed +220%, movement efficiency 0.5.
-            mat("amethyst",
-                    List.of(pct("sneaking_speed", Attributes.SNEAKING_SPEED, 0.05)),
-                    List.of(pct("sneaking_speed", Attributes.SNEAKING_SPEED, 0.20),
-                            add("movement_efficiency", Attributes.MOVEMENT_EFFICIENCY, 0.2)),
-                    List.of(pct("sneaking_speed", Attributes.SNEAKING_SPEED, 1.80),
-                            add("movement_efficiency", Attributes.MOVEMENT_EFFICIENCY, 0.3))),
-
-            // Abyssal. 4 pieces: oxygen 2, water movement 0.5, underwater mining +400% (base 0.2 -> about surface speed).
-            mat("lapis",
-                    List.of(add("oxygen_bonus", Attributes.OXYGEN_BONUS, 0.25)),
-                    List.of(add("oxygen_bonus", Attributes.OXYGEN_BONUS, 0.5),
-                            add("water_movement_efficiency", Attributes.WATER_MOVEMENT_EFFICIENCY, 0.1)),
-                    List.of(add("oxygen_bonus", Attributes.OXYGEN_BONUS, 0.5),
-                            add("water_movement_efficiency", Attributes.WATER_MOVEMENT_EFFICIENCY, 0.4),
-                            pct("submerged_mining_speed", Attributes.SUBMERGED_MINING_SPEED, 4.0))),
-
             // Prospector. 4 pieces: luck 3.
             mat("gold",
                     List.of(add("luck", Attributes.LUCK, 0.25)),
                     List.of(add("luck", Attributes.LUCK, 0.5)),
                     List.of(add("luck", Attributes.LUCK, 1.5))),
 
-            // Adhesive. 4 pieces: movement efficiency +0.9, safe fall +50%, step height 0.3.
-            // Resin trim only exists since 1.21.4; on older versions this entry is simply unused.
+            // Netherite. 4 pieces: armor 4 (burning_time, explosion_kb_resistance, fall_damage_multiplier not available in 1.20.1).
+            mat("netherite",
+                    List.of(add("armor", Attributes.ARMOR, 0.25)),
+                    List.of(add("armor", Attributes.ARMOR, 1.0)),
+                    List.of(add("armor", Attributes.ARMOR, 4.0))),
+
+            // Amethyst. Inert on 1.20.1 (sneaking_speed, movement_efficiency not available).
+            mat("amethyst",
+                    List.of(),
+                    List.of(),
+                    List.of()),
+
+            // Lapis. Inert on 1.20.1 (oxygen_bonus, water_movement_efficiency, submerged_mining_speed not available).
+            mat("lapis",
+                    List.of(),
+                    List.of(),
+                    List.of()),
+
+            // Resin. Inert on 1.20.1 (movement_efficiency, safe_fall_distance, step_height not available).
             mat("resin",
-                    List.of(add("movement_efficiency", Attributes.MOVEMENT_EFFICIENCY, 0.05)),
-                    List.of(add("movement_efficiency", Attributes.MOVEMENT_EFFICIENCY, 0.20),
-                            add("knockback_resistance", Attributes.KNOCKBACK_RESISTANCE, 0.10)),
-                    List.of(add("movement_efficiency", Attributes.MOVEMENT_EFFICIENCY, 0.50),
-                            add("safe_fall_distance", Attributes.SAFE_FALL_DISTANCE, 0.5),
-                            add("step_height", Attributes.STEP_HEIGHT, 0.3)))
+                    List.of(),
+                    List.of(),
+                    List.of()))
     );
 
     private PerkTable() {
