@@ -1,7 +1,7 @@
 package com.mcreimmannii.trimperks;
 
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -9,8 +9,6 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.armortrim.ArmorTrim;
-import net.minecraft.world.item.armortrim.TrimMaterial;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -38,14 +36,19 @@ public final class TrimPerksLogic {
     private TrimPerksLogic() {
     }
 
-    /** Returns the trim material id of an armor piece, e.g. minecraft:diamond, or empty if it has no trim. */
+    /** Returns the trim material id of an armor piece, e.g. minecraft:diamond, or empty if it has no trim.
+     * <p>On 1.20.1 trim data lives in item NBT under the "Trim" compound rather than Data Components. */
     public static Optional<ResourceLocation> getTrimMaterialId(ItemStack stack) {
-        ArmorTrim trim = stack.get(DataComponents.TRIM);
-        if (trim == null) {
+        CompoundTag tag = stack.getTag();
+        if (tag == null || !tag.contains("Trim")) {
             return Optional.empty();
         }
-        Holder<TrimMaterial> material = trim.material();
-        return material.unwrapKey().map(key -> key.location());
+        CompoundTag trim = tag.getCompound("Trim");
+        String material = trim.getString("material");
+        if (material.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(ResourceLocation.parse(material));
     }
 
     /** Counts how many of the four armor pieces carry each trim material. */
