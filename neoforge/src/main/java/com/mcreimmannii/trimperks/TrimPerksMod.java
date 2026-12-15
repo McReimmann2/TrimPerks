@@ -2,21 +2,20 @@ package com.mcreimmannii.trimperks;
 
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.loading.FMLPaths;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.living.LivingEquipmentChangeEvent;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent.PlayerRespawnEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.loading.FMLPaths;
 
 @Mod(Constants.MOD_ID)
 public class TrimPerksMod {
 
-    public TrimPerksMod(IEventBus eventBus) {
+    public TrimPerksMod() {
 
         // Use NeoForge to bootstrap the Common mod.
         Constants.LOG.info("Hello NeoForge world!");
@@ -26,13 +25,13 @@ public class TrimPerksMod {
         TrimPerksConfig.setConfigDir(FMLPaths.CONFIGDIR.get());
         TrimPerksConfig.load();
 
-        // Game events live on the global NeoForge bus, not on the mod bus.
-        NeoForge.EVENT_BUS.addListener(TrimPerksMod::onEquipmentChange);
-        NeoForge.EVENT_BUS.addListener(TrimPerksMod::onPlayerLogin);
-        NeoForge.EVENT_BUS.addListener(TrimPerksMod::onPlayerRespawn);
-        NeoForge.EVENT_BUS.addListener(TrimPerksMod::onPlayerChangedDimension);
-        NeoForge.EVENT_BUS.addListener(TrimPerksMod::onPlayerLogout);
-        NeoForge.EVENT_BUS.addListener(TrimPerksMod::onTooltip);
+        // Game events live on the global Forge bus, not on the mod bus.
+        MinecraftForge.EVENT_BUS.addListener(TrimPerksMod::onEquipmentChange);
+        MinecraftForge.EVENT_BUS.addListener(TrimPerksMod::onPlayerLogin);
+        MinecraftForge.EVENT_BUS.addListener(TrimPerksMod::onPlayerRespawn);
+        MinecraftForge.EVENT_BUS.addListener(TrimPerksMod::onPlayerChangedDimension);
+        MinecraftForge.EVENT_BUS.addListener(TrimPerksMod::onPlayerLogout);
+        MinecraftForge.EVENT_BUS.addListener(TrimPerksMod::onTooltip);
     }
 
     // Fired on the client only.
